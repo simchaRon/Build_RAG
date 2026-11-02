@@ -23,7 +23,11 @@ const normalize = (vector: number[]): number[] => {
   return length === 0 ? vector : vector.map((v) => v / length);
 };
 
-const embedText = async (text: string): Promise<number[]> => {
+// RETRIEVAL_DOCUMENT for stored chunks, RETRIEVAL_QUERY for user questions
+export const embedText = async (
+  text: string,
+  taskType: 'RETRIEVAL_DOCUMENT' | 'RETRIEVAL_QUERY' = 'RETRIEVAL_DOCUMENT'
+): Promise<number[]> => {
   for (let attempt = 0; attempt < MAX_RETRIES; attempt++) {
     const response = await fetch(API_URL, {
       method: 'POST',
@@ -33,7 +37,7 @@ const embedText = async (text: string): Promise<number[]> => {
       },
       body: JSON.stringify({
         content: { parts: [{ text }] },
-        taskType: 'RETRIEVAL_DOCUMENT',
+        taskType,
         outputDimensionality: DIMENSIONS,
       }),
     });

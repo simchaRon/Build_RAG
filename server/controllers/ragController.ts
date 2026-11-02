@@ -27,8 +27,8 @@ export const askQuestion = async (
       return;
     }
 
-    const answer = await ask(userQuestion);
-    res.status(200).json({ answer });
+    const { answer, sources } = await ask(userQuestion);
+    res.status(200).json({ answer, sources });
   } catch (error) {
     res.status(500).json({
       answer: '',

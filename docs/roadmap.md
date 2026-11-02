@@ -14,4 +14,6 @@
 - ~~Load the 5 articles.~~ Done (16 rows).
 - ~~Load the Slack channels (with pagination).~~ Done (44 rows).
 - ~~Create embeddings.~~ Done (75 chunks, 768 dims).
-- Build `ask`: embed the question, find close chunks, answer with Gemini.
+- ~~Build `ask`: embed the question, find close chunks, answer with Gemini.~~ Done.
+- (Done) Distance limit 0.678. Next: check if it is too loose (see flow-ask.md).
+- (Done) Show sources and split the answer into paragraphs.

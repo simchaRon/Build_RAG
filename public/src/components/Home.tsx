@@ -3,9 +3,21 @@ import { observer } from 'mobx-react-lite';
 import { Text, Loader, Flex, TextInput, Paper, Title } from '@mantine/core';
 import { IconSend } from '@tabler/icons-react';
 
+interface Source {
+  source: string;
+  source_id: string;
+}
+
+const SOURCE_LABELS: Record<string, string> = {
+  pdf: 'PDF',
+  article: 'Article',
+  slack: 'Slack',
+};
+
 const RAGInterface = observer(() => {
   const [question, setQuestion] = useState('');
   const [response, setResponse] = useState('');
+  const [sources, setSources] = useState<Source[]>([]);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState('');
   const inputRef = useRef<HTMLInputElement>(null);
@@ -21,6 +33,7 @@ const RAGInterface = observer(() => {
     setIsLoading(true);
     setError('');
     setResponse('');
+    setSources([]);
 
     try {
       const response = await fetch('/api/ask', {
@@ -38,6 +51,7 @@ const RAGInterface = observer(() => {
       }
 
       setResponse(data.answer);
+      setSources(data.sources ?? []);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'An error occurred');
     } finally {
@@ -120,8 +134,28 @@ const RAGInterface = observer(() => {
         <Flex p='lg' direction={'column'} align={'start'} w={'100%'}>
           <Title order={4}>Answer</Title>
           <Paper w='100%'>
-            <Text>{response}</Text>
+            {response
+              .split(/\n\s*\n/)
+              .filter((paragraph) => paragraph.trim())
+              .map((paragraph, i) => (
+                <Text key={i} mb='sm'>
+                  {paragraph.trim()}
+                </Text>
+              ))}
           </Paper>
+
+          {sources.length > 0 && (
+            <>
+              <Title order={5} mt='md'>
+                Sources
+              </Title>
+              {sources.map(({ source, source_id }) => (
+                <Text key={`${source}:${source_id}`} fz='sm' c='dimmed'>
+                  {SOURCE_LABELS[source] ?? source}: {source_id}
+                </Text>
+              ))}
+            </>
+          )}
         </Flex>
       )}
     </Flex>
